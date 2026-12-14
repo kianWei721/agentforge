@@ -1,5 +1,8 @@
 # AgentForge
 
+![AgentForge — Durable execution. Controlled tools. Traceable decisions.](docs/branding/banner.svg)
+
+
 AgentForge is a Java-based experimental Agent runtime and governance project focused on production-oriented engineering: durable execution, tool governance, retrieval evaluation, safe promotion, rollback, and enterprise-system integration.
 
 > Status: V0.14 — WeCom hand-offs as tickets that staff are notified of, claim and resolve; agent turns through the model gateway (per agent, V0.13); WeCom channel with session isolation verified at ten thousand groups and intent routing (answer, hand off to a person, refuse), on top of retrieval-layer access control (V0.8) and model calls through a standalone model gateway (V0.9). The project is under active development and is not presented as a drop-in production platform.
@@ -20,6 +23,25 @@ Key areas:
 - explicit runtime smoke verification and rollback state.
 
 ## Architecture
+
+```mermaid
+flowchart TD
+    Client["HTTP / SSE"] --> Runtime["Agent runtime"]
+    Runtime --> Context["Conversation and context restore"]
+    Context --> Execution["Execution"]
+    Execution --> Reasoning["Model / tool reasoning"]
+    Reasoning --> Policy["Tool governance"]
+    Policy --> Tool["External tool adapter (optional)"]
+    Reasoning --> Retrieval["Knowledge retrieval"]
+    Reasoning -. optional model calls .-> Gateway["Model Gateway"]
+    Reasoning --> Message["Assistant message"]
+    Message --> Trace["Durable trace and terminal execution"]
+    Context -. hot state .-> Redis[("Redis")]
+    Trace -. durable facts .-> MySQL[("MySQL")]
+    Retrieval -. rebuildable index .-> ES[("Elasticsearch")]
+```
+
+Logical architecture overview; the diagram is not a deployment topology. See [gateway integration](docs/V0.13-agent-through-gateway.md), [retrieval access control](docs/V0.8-retrieval-access-control.md), and [WeCom hand-off](docs/V0.14-wecom-handoff.md) for the documented boundaries.
 
 ```text
 HTTP / SSE
