@@ -21,6 +21,25 @@ Key areas:
 
 ## Architecture
 
+```mermaid
+flowchart TD
+    Client["HTTP / SSE"] --> Runtime["Agent runtime"]
+    Runtime --> Context["Conversation and context restore"]
+    Context --> Execution["Execution"]
+    Execution --> Reasoning["Model / tool reasoning"]
+    Reasoning --> Policy["Tool governance"]
+    Policy --> Tool["External tool adapter (optional)"]
+    Reasoning --> Retrieval["Knowledge retrieval"]
+    Reasoning -. optional model calls .-> Gateway["Model Gateway"]
+    Reasoning --> Message["Assistant message"]
+    Message --> Trace["Durable trace and terminal execution"]
+    Context -. hot state .-> Redis[("Redis")]
+    Trace -. durable facts .-> MySQL[("MySQL")]
+    Retrieval -. rebuildable index .-> ES[("Elasticsearch")]
+```
+
+Logical architecture overview; the diagram is not a deployment topology. See [gateway integration](docs/V0.13-agent-through-gateway.md), [retrieval access control](docs/V0.8-retrieval-access-control.md), and [WeCom hand-off](docs/V0.14-wecom-handoff.md) for the documented boundaries.
+
 ```text
 HTTP / SSE
   -> Agent Runtime
